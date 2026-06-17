@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบสำรวจ | แผ่นรองเมาส์เกมมิ่ง</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Sarabun:wght@300;400;500&display=swap');
+  :root {
+    --bg:#0a0a0f;--surface:#111118;--card:#18181f;--border:#2a2a3a;
+    --accent:#7c3aed;--accent-glow:rgba(124,58,237,.35);--accent2:#06b6d4;
+    --text:#e8e8f0;--muted:#6b6b80;--success:#22c55e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Sarabun',sans-serif;min-height:100vh;overflow-x:hidden}
+  body::before{content:'';position:fixed;top:-20%;left:50%;transform:translateX(-50%);width:800px;height:400px;background:radial-gradient(ellipse,rgba(124,58,237,.12) 0%,transparent 70%);pointer-events:none;z-index:0}
+  .container{max-width:680px;margin:0 auto;padding:40px 20px 80px;position:relative;z-index:1}
+  .header{text-align:center;margin-bottom:48px}
+  .eyebrow{font-family:'Chakra Petch',sans-serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--accent2);margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:10px}
+  .eyebrow::before,.eyebrow::after{content:'';height:1px;width:40px;background:linear-gradient(90deg,transparent,var(--accent2))}
+  .eyebrow::after{background:linear-gradient(90deg,var(--accent2),transparent)}
+  h1{font-family:'Chakra Petch',sans-serif;font-size:clamp(26px,5vw,38px);font-weight:700;line-height:1.2;background:linear-gradient(135deg,#e8e8f0 30%,var(--accent) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:12px}
+  .subtitle{color:var(--muted);font-size:15px;line-height:1.6}
+  .progress-wrap{margin-bottom:36px}
+  .progress-meta{display:flex;justify-content:space-between;font-family:'Chakra Petch',sans-serif;font-size:12px;color:var(--muted);margin-bottom:8px}
+  .progress-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;transition:width .4s ease}
+  .section{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:20px;transition:border-color .2s;display:none}
+  .section.active{display:block}
+  .section:hover{border-color:#3a3a50}
+  .section-label{font-family:'Chakra Petch',sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+  .question{font-size:17px;font-weight:500;line-height:1.5;margin-bottom:22px}
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{padding:9px 18px;border:1px solid var(--border);border-radius:100px;font-family:'Sarabun',sans-serif;font-size:14px;color:var(--muted);background:var(--surface);cursor:pointer;transition:all .18s ease;user-select:none;white-space:nowrap}
+  .chip:hover{border-color:var(--accent);color:var(--text);background:rgba(124,58,237,.08)}
+  .chip.selected{border-color:var(--accent);background:rgba(124,58,237,.18);color:#c4a8ff;box-shadow:0 0 0 1px var(--accent)}
+  .swatches{display:flex;flex-wrap:wrap;gap:12px}
+  .swatch-btn{display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;user-select:none}
+  .swatch{width:44px;height:44px;border-radius:50%;border:2px solid transparent;transition:all .18s;position:relative}
+  .swatch-btn.selected .swatch{border-color:#fff;box-shadow:0 0 0 3px var(--accent),0 0 12px var(--accent-glow);transform:scale(1.1)}
+  .swatch-label{font-size:11px;color:var(--muted);font-family:'Chakra Petch',sans-serif}
+  .swatch-btn.selected .swatch-label{color:var(--text)}
+  .shapes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .shape-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 12px 14px;text-align:center;cursor:pointer;transition:all .18s;user-select:none}
+  .shape-card:hover{border-color:var(--accent)}
+  .shape-card.selected{border-color:var(--accent);background:rgba(124,58,237,.12);box-shadow:0 0 0 1px var(--accent)}
+  .shape-icon{display:flex;justify-content:center;align-items:center;height:52px;margin-bottom:8px}
+  .shape-card .label{font-size:11px;color:var(--muted);font-family:'Chakra Petch',sans-serif;letter-spacing:.5px}
+  .shape-card.selected .label{color:#c4a8ff}
+  .textures{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .texture-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 14px;cursor:pointer;transition:all .18s;user-select:none}
+  .texture-card:hover{border-color:var(--accent)}
+  .texture-card.selected{border-color:var(--accent);background:rgba(124,58,237,.12);box-shadow:0 0 0 1px var(--accent)}
+  .texture-name{font-family:'Chakra Petch',sans-serif;font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
+  .texture-card.selected .texture-name{color:#c4a8ff}
+  .texture-desc{font-size:12px;color:var(--muted);line-height:1.5}
+  .price-range{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .price-display{font-family:'Chakra Petch',sans-serif;font-size:22px;color:var(--accent2);font-weight:700;min-width:100px}
+  .price-label{font-size:13px;color:var(--muted)}
+  input[type=range]{-webkit-appearance:none;width:100%;height:4px;background:linear-gradient(90deg,var(--accent) var(--pct,16.7%),var(--border) var(--pct,16.7%));border-radius:2px;outline:none;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 10px var(--accent-glow);cursor:pointer;transition:transform .15s}
+  input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
+  .price-ticks{display:flex;justify-content:space-between;font-family:'Chakra Petch',sans-serif;font-size:10px;color:var(--muted);margin-top:8px}
+  .nav{display:flex;justify-content:space-between;align-items:center;margin-top:28px;gap:12px}
+  .btn{font-family:'Chakra Petch',sans-serif;font-size:13px;letter-spacing:1px;padding:12px 28px;border-radius:8px;border:none;cursor:pointer;transition:all .18s;font-weight:600}
+  .btn-back{background:var(--surface);border:1px solid var(--border);color:var(--muted)}
+  .btn-back:hover{border-color:var(--accent);color:var(--text)}
+  .btn-next{background:linear-gradient(135deg,var(--accent),#5b21b6);color:#fff;box-shadow:0 4px 20px rgba(124,58,237,.35);flex:1;max-width:220px;margin-left:auto}
+  .btn-next:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(124,58,237,.5)}
+  .btn-next:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  .thankyou{text-align:center;padding:60px 20px;display:none}
+  .thankyou.show{display:block}
+  .check-ring{width:80px;height:80px;border-radius:50%;border:2px solid var(--success);display:flex;align-items:center;justify-content:center;margin:0 auto 28px;box-shadow:0 0 30px rgba(34,197,94,.3);animation:popIn .4s cubic-bezier(.175,.885,.32,1.275)}
+  @keyframes popIn{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+  .thankyou h2{font-family:'Chakra Petch',sans-serif;font-size:26px;margin-bottom:12px}
+  .thankyou p{color:var(--muted);font-size:15px}
+  .summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:32px;text-align:left}
+  .summary-item{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+  .summary-key{font-family:'Chakra Petch',sans-serif;font-size:10px;letter-spacing:1.5px;color:var(--accent);text-transform:uppercase;margin-bottom:5px}
+  .summary-val{font-size:14px;color:var(--text)}
+  .saving-indicator{text-align:center;margin-top:16px;font-family:'Chakra Petch',sans-serif;font-size:12px;color:var(--muted)}
+  @media(max-width:480px){.shapes{grid-template-columns:repeat(2,1fr)}.summary-grid{grid-template-columns:1fr}.swatches{gap:8px}.swatch{width:38px;height:38px}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="eyebrow">Gaming Gear Survey</div>
+    <h1>แบบสำรวจแผ่นรองเมาส์<br>เกมมิ่ง</h1>
+    <p class="subtitle">ช่วยเราออกแบบแผ่นรองเมาส์ในฝันของคุณ — ใช้เวลาเพียง 2 นาที</p>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-meta"><span id="stepLabel">ขั้นตอน 1 / 5</span><span id="pctLabel">20%</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:20%"></div></div>
+  </div>
+
+  <!-- Step 1: Size -->
+  <div class="section active" id="step1">
+    <div class="section-label">ขนาด · Size</div>
+    <div class="question">คุณชอบแผ่นรองเมาส์ขนาดใด?</div>
+    <div class="chips" id="sizeChips">
+      <div class="chip" data-val="Small (250×210 mm)">Small<br><small style="font-size:11px;opacity:.6">250×210 mm</small></div>
+      <div class="chip" data-val="Medium (350×300 mm)">Medium<br><small style="font-size:11px;opacity:.6">350×300 mm</small></div>
+      <div class="chip" data-val="Large (450×400 mm)">Large<br><small style="font-size:11px;opacity:.6">450×400 mm</small></div>
+      <div class="chip" data-val="XL (600×300 mm)">XL<br><small style="font-size:11px;opacity:.6">600×300 mm</small></div>
+      <div class="chip" data-val="XXL (900×400 mm)">XXL — Extended<br><small style="font-size:11px;opacity:.6">900×400 mm</small></div>
+    </div>
+  </div>
+
+  <!-- Step 2: Color -->
+  <div class="section" id="step2">
+    <div class="section-label">สี · Color</div>
+    <div class="question">คุณชอบโทนสีแบบไหน? <span style="color:var(--muted);font-size:14px">(เลือกได้หลายสี)</span></div>
+    <div class="swatches" id="colorSwatches">
+      <div class="swatch-btn" data-val="ดำ"><div class="swatch" style="background:#111;border-color:#333"></div><span class="swatch-label">ดำ</span></div>
+      <div class="swatch-btn" data-val="ขาว"><div class="swatch" style="background:#f0f0f0"></div><span class="swatch-label">ขาว</span></div>
+      <div class="swatch-btn" data-val="เทา"><div class="swatch" style="background:#555"></div><span class="swatch-label">เทา</span></div>
+      <div class="swatch-btn" data-val="แดง"><div class="swatch" style="background:#dc2626"></div><span class="swatch-label">แดง</span></div>
+      <div class="swatch-btn" data-val="น้ำเงิน"><div class="swatch" style="background:#2563eb"></div><span class="swatch-label">น้ำเงิน</span></div>
+      <div class="swatch-btn" data-val="ม่วง"><div class="swatch" style="background:#7c3aed"></div><span class="swatch-label">ม่วง</span></div>
+      <div class="swatch-btn" data-val="เขียว"><div class="swatch" style="background:#16a34a"></div><span class="swatch-label">เขียว</span></div>
+      <div class="swatch-btn" data-val="ส้ม"><div class="swatch" style="background:#ea580c"></div><span class="swatch-label">ส้ม</span></div>
+      <div class="swatch-btn" data-val="RGB หลายสี"><div class="swatch" style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"></div><span class="swatch-label">RGB</span></div>
+    </div>
+  </div>
+
+  <!-- Step 3: Shape -->
+  <div class="section" id="step3">
+    <div class="section-label">รูปร่าง · Shape</div>
+    <div class="question">รูปทรงที่คุณต้องการคือ?</div>
+    <div class="shapes" id="shapeCards">
+      <div class="shape-card" data-val="สี่เหลี่ยมผืนผ้า"><div class="shape-icon"><svg width="60" height="42" viewBox="0 0 60 42"><rect x="2" y="2" width="56" height="38" rx="4" fill="none" stroke="#7c3aed" stroke-width="2"/></svg></div><div class="label">สี่เหลี่ยมผืนผ้า</div></div>
+      <div class="shape-card" data-val="สี่เหลี่ยมจัตุรัส"><div class="shape-icon"><svg width="50" height="50" viewBox="0 0 50 50"><rect x="2" y="2" width="46" height="46" rx="4" fill="none" stroke="#7c3aed" stroke-width="2"/></svg></div><div class="label">สี่เหลี่ยมจัตุรัส</div></div>
+      <div class="shape-card" data-val="วงรี"><div class="shape-icon"><svg width="64" height="44" viewBox="0 0 64 44"><ellipse cx="32" cy="22" rx="30" ry="20" fill="none" stroke="#7c3aed" stroke-width="2"/></svg></div><div class="label">วงรี</div></div>
+      <div class="shape-card" data-val="L-Shape"><div class="shape-icon"><svg width="54" height="54" viewBox="0 0 54 54"><path d="M4 4 H28 V28 H50 V50 H4 Z" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linejoin="round"/></svg></div><div class="label">L-Shape</div></div>
+      <div class="shape-card" data-val="มุมโค้ง (Rounded)"><div class="shape-icon"><svg width="62" height="44" viewBox="0 0 62 44"><rect x="2" y="2" width="58" height="40" rx="18" fill="none" stroke="#7c3aed" stroke-width="2"/></svg></div><div class="label">มุมโค้งมาก</div></div>
+      <div class="shape-card" data-val="Custom / พิเศษ"><div class="shape-icon"><svg width="50" height="50" viewBox="0 0 50 50"><polygon points="25,3 47,18 40,44 10,44 3,18" fill="none" stroke="#7c3aed" stroke-width="2"/></svg></div><div class="label">Custom / พิเศษ</div></div>
+    </div>
+  </div>
+
+  <!-- Step 4: Surface -->
+  <div class="section" id="step4">
+    <div class="section-label">พื้นผิว · Surface</div>
+    <div class="question">คุณชอบพื้นผิวแบบไหน?</div>
+    <div class="textures" id="textureCards">
+      <div class="texture-card" data-val="Speed (เรียบ)"><div class="texture-name">⚡ Speed</div><div class="texture-desc">ผิวเรียบ เคลื่อนเร็ว เหมาะกับ FPS / eSports</div></div>
+      <div class="texture-card" data-val="Control (หยาบ)"><div class="texture-name">🎯 Control</div><div class="texture-desc">ผิวหยาบ ควบคุมแม่นยำ เหมาะกับ MOBA / RTS</div></div>
+      <div class="texture-card" data-val="Hybrid (ผสม)"><div class="texture-name">🔀 Hybrid</div><div class="texture-desc">ผสมทั้งสองแบบ เล่นได้ทุกเกม</div></div>
+      <div class="texture-card" data-val="Soft Cloth (ผ้านุ่ม)"><div class="texture-name">🧵 Soft Cloth</div><div class="texture-desc">ผ้าสัมผัสนุ่ม ข้อมือสบาย ใช้งานได้นาน</div></div>
+      <div class="texture-card" data-val="Hard (แข็ง)"><div class="texture-name">💎 Hard Plastic</div><div class="texture-desc">พื้นผิวแข็ง ทนทาน ล้างทำความสะอาดง่าย</div></div>
+      <div class="texture-card" data-val="Anti-Slip Bottom (พื้นกันลื่น)"><div class="texture-name">🔒 Anti-Slip</div><div class="texture-desc">พื้นยางกันลื่นพิเศษ ไม่ขยับแม้ตีเมาส์แรง</div></div>
+    </div>
+  </div>
+
+  <!-- Step 5: Price -->
+  <div class="section" id="step5">
+    <div class="section-label">ราคา · Budget</div>
+    <div class="question">งบประมาณที่คุณพร้อมจ่ายสำหรับแผ่นรองเมาส์?</div>
+    <div class="price-range">
+      <div><div class="price-label">งบสูงสุด</div><div class="price-display">฿<span id="priceVal">500</span></div></div>
+    </div>
+    <input type="range" id="priceSlider" min="100" max="3000" step="50" value="500">
+    <div class="price-ticks"><span>฿100</span><span>฿500</span><span>฿1,000</span><span>฿2,000</span><span>฿3,000+</span></div>
+    <div style="margin-top:24px;border-top:1px solid var(--border);padding-top:20px;">
+      <div class="question" style="font-size:15px;margin-bottom:14px;">คุณคิดว่าราคา/คุณภาพสำคัญแค่ไหน?</div>
+      <div class="chips" id="priorChips">
+        <div class="chip" data-val="ราคาถูกสำคัญที่สุด">ราคาถูกสำคัญที่สุด</div>
+        <div class="chip" data-val="คุ้มค่าเงิน">คุ้มค่าเงิน</div>
+        <div class="chip" data-val="คุณภาพสำคัญกว่า">คุณภาพสำคัญกว่า</div>
+        <div class="chip" data-val="ไม่ขีดจำกัด ถ้าดีพอ">ไม่ขีดจำกัด ถ้าดีพอ</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav" id="navBar">
+    <button class="btn btn-back" id="btnBack" onclick="goBack()" style="display:none">← ย้อนกลับ</button>
+    <button class="btn btn-next" id="btnNext" onclick="goNext()">ถัดไป →</button>
+  </div>
+
+  <div class="thankyou" id="thankyou">
+    <div class="check-ring">
+      <svg width="34" height="34" fill="none" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <h2>ขอบคุณมากครับ! 🎮</h2>
+    <p>คำตอบของคุณถูกบันทึกแล้ว<br>เราจะนำข้อมูลนี้ไปพัฒนาแผ่นรองเมาส์ที่ดีขึ้น</p>
+    <div class="summary-grid" id="summaryGrid"></div>
+    <div class="saving-indicator" id="savingIndicator"></div>
+  </div>
+</div>
+
+<script>
+const STEPS = 5;
+let current = 1;
+const answers = { ขนาด:null, สี:[], รูปร่าง:null, พื้นผิว:null, ราคาสูงสุด:'500', ความสำคัญราคา:null };
+
+function initSingleChips(containerId, key) {
+  document.querySelectorAll('#'+containerId+' .chip').forEach(el => {
+    el.addEventListener('click', () => {
+      document.querySelectorAll('#'+containerId+' .chip').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      answers[key] = el.dataset.val;
+      updateBtn();
+    });
+  });
+}
+
+document.querySelectorAll('#colorSwatches .swatch-btn').forEach(el => {
+  el.addEventListener('click', () => {
+    el.classList.toggle('selected');
+    const v = el.dataset.val;
+    if (answers['สี'].includes(v)) answers['สี'] = answers['สี'].filter(x => x!==v);
+    else answers['สี'].push(v);
+    updateBtn();
+  });
+});
+
+document.querySelectorAll('#shapeCards .shape-card').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('#shapeCards .shape-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    answers['รูปร่าง'] = el.dataset.val;
+    updateBtn();
+  });
+});
+
+document.querySelectorAll('#textureCards .texture-card').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('#textureCards .texture-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    answers['พื้นผิว'] = el.dataset.val;
+    updateBtn();
+  });
+});
+
+initSingleChips('sizeChips','ขนาด');
+initSingleChips('priorChips','ความสำคัญราคา');
+
+const slider = document.getElementById('priceSlider');
+slider.addEventListener('input', () => {
+  document.getElementById('priceVal').textContent = parseInt(slider.value).toLocaleString();
+  answers['ราคาสูงสุด'] = slider.value;
+  const pct = ((slider.value - slider.min) / (slider.max - slider.min)) * 100;
+  slider.style.setProperty('--pct', pct + '%');
+  updateBtn();
+});
+
+function isStepValid() {
+  if (current===1) return !!answers['ขนาด'];
+  if (current===2) return answers['สี'].length>0;
+  if (current===3) return !!answers['รูปร่าง'];
+  if (current===4) return !!answers['พื้นผิว'];
+  if (current===5) return !!answers['ความสำคัญราคา'];
+  return true;
+}
+
+function updateBtn() {
+  document.getElementById('btnNext').disabled = !isStepValid();
+}
+
+function showStep(n) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('step'+n).classList.add('active');
+  const pct = Math.round((n/STEPS)*100);
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('stepLabel').textContent = 'ขั้นตอน '+n+' / '+STEPS;
+  document.getElementById('pctLabel').textContent = pct+'%';
+  document.getElementById('btnBack').style.display = n>1 ? 'block' : 'none';
+  document.getElementById('btnNext').textContent = n===STEPS ? 'ส่งคำตอบ ✓' : 'ถัดไป →';
+  updateBtn();
+}
+
+function goNext() { if (!isStepValid()) return; if (current<STEPS){current++;showStep(current);}else{submitSurvey();} }
+function goBack() { if (current>1){current--;showStep(current);} }
+
+async function submitSurvey() {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('navBar').style.display = 'none';
+  document.getElementById('progressFill').parentElement.parentElement.style.display = 'none';
+
+  const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwv1OyuvQXUQlSndhwjQvSsYgd6YhkUfwiHJBsw0aMYqQNJyaBDMj5A7GMl_IehLvAr/exec';
+
+  const labels = {
+    'ขนาด': answers['ขนาด'],
+    'สี': answers['สี'].join(', '),
+    'รูปร่าง': answers['รูปร่าง'],
+    'พื้นผิว': answers['พื้นผิว'],
+    'งบประมาณ': '฿'+parseInt(answers['ราคาสูงสุด']).toLocaleString(),
+    'ความสำคัญ': answers['ความสำคัญราคา']
+  };
+
+  // แสดง Thank you ก่อนเลย
+  const grid = document.getElementById('summaryGrid');
+  for (const [k,v] of Object.entries(labels)) {
+    grid.innerHTML += '<div class="summary-item"><div class="summary-key">'+k+'</div><div class="summary-val">'+v+'</div></div>';
+  }
+  const ty = document.getElementById('thankyou');
+  ty.classList.add('show');
+  ty.scrollIntoView({behavior:'smooth',block:'center'});
+
+  // ส่งข้อมูลไป Google Sheets
+  const indicator = document.getElementById('savingIndicator');
+  indicator.textContent = '⏳ กำลังบันทึกลง Google Sheets...';
+
+  try {
+    await fetch(SHEET_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ขนาด: answers['ขนาด'],
+        สี: answers['สี'].join(', '),
+        รูปร่าง: answers['รูปร่าง'],
+        พื้นผิว: answers['พื้นผิว'],
+        ราคาสูงสุด: '฿' + parseInt(answers['ราคาสูงสุด']).toLocaleString(),
+        ความสำคัญราคา: answers['ความสำคัญราคา']
+      })
+    });
+    indicator.textContent = '✅ บันทึกลง Google Sheets แล้ว!';
+    indicator.style.color = '#22c55e';
+  } catch(e) {
+    indicator.textContent = '⚠️ ส่งข้อมูลไม่สำเร็จ กรุณาลองใหม่';
+    indicator.style.color = '#f87171';
+  }
+}
+
+updateBtn();
+</script>
+</body>
+</html>
